@@ -2385,3 +2385,8 @@ textarea.input {
 #trackLink {
   margin-top: 4px;
 }
+
+.model-price.is-muted {
+  color: var(--muted);
+  font-weight: 600;
+}

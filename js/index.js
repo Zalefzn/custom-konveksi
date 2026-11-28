@@ -311,6 +311,8 @@
       },
       () => {
         if (getTotal() === 0) return "Isi jumlah minimal 1 pcs pada salah satu ukuran.";
+        if (getTotal() < minOrder())
+          return `Minimal order ${state.product.toLowerCase()} adalah ${minOrder()} pcs (saat ini ${getTotal()} pcs).`;
         if (!dateInput.value) {
           dateInput.classList.add("is-invalid");
           return "Pilih tanggal pesanan dibutuhkan.";
@@ -373,9 +375,19 @@
       ["Kuning", "#f2c230"],
     ];
 
+    const bahanOptions = (kerah) =>
+      PRICING
+        ? PRICING.bahanFor(kerah)
+        : kerah === "Polo"
+          ? ["Lacoste Combed 30s", "Lacoste CVC 24s", "Lacoste CVC 20s"]
+          : ["Combed 30s", "Combed 24s", "Combed 20s"];
+    const groupOptions = (g) => (g.optionsFor ? g.optionsFor(state.details) : g.options);
+
     const DETAILS = {
       Kaos: [
         { key: "kerah", label: "Jenis Kerah", type: "art", options: [["O-Neck", "oneck"], ["V-Neck", "vneck"], ["Polo", "polo"], ["Henley", "henley"]] },
+        // pilihan bahan mengikuti kerah: Polo → Lacoste, lainnya → Combed (lihat js/pricing.js)
+        { key: "bahan", label: "Bahan", type: "pill", optionsFor: (d) => bahanOptions(d.kerah) },
         { key: "warnaKerah", label: "Warna Kerah", type: "color", options: COLLAR_COLORS },
         { key: "lengan", label: "Ujung Lengan", type: "pill", options: ["Standar", "Rib / Manset", "Lipat (Cuff)"] },
         { key: "tambahan", label: "Tambahan", type: "multi", options: ["Saku dada", "Label leher custom", "Hangtag"] },
@@ -443,7 +455,7 @@
           if (g.type === "multi") state.details[g.key] = [];
           else if (g.type === "art") state.details[g.key] = defaults[g.key] || g.options[0][0];
           else if (g.type === "color") state.details[g.key] = g.options[0][0];
-          else state.details[g.key] = defaults[g.key] || g.options[0];
+          else state.details[g.key] = defaults[g.key] || groupOptions(g)[0];
         });
         state.detailsFor = `${state.product}|${state.model}`;
       }
@@ -467,7 +479,7 @@
         const isOn = (value) =>
           g.type === "multi" ? state.details[g.key].includes(value) : state.details[g.key] === value;
 
-        const options = g.type === "art" || g.type === "color" ? g.options : g.options.map((o) => [o]);
+        const options = g.type === "art" || g.type === "color" ? g.options : groupOptions(g).map((o) => [o]);
         options.forEach(([value, extra]) => {
           const b = document.createElement("button");
           b.type = "button";
@@ -496,6 +508,16 @@
               else list.push(value);
             } else {
               state.details[g.key] = value;
+            }
+            // ganti kerah dapat mengubah pilihan bahan (Polo ↔ O-Neck)
+            const dependents = groups.filter((x) => x.optionsFor);
+            if (dependents.length && g.key === "kerah") {
+              dependents.forEach((x) => {
+                const valid = x.optionsFor(state.details);
+                if (!valid.includes(state.details[x.key])) state.details[x.key] = valid[0];
+              });
+              renderDetails();
+              return;
             }
             opts.querySelectorAll("button").forEach((o) => {
               const on = isOn(o.dataset.value);
@@ -695,10 +717,10 @@
               <span class="model-price"></span>`;
             card.querySelector(".model-name").textContent = name;
             card.querySelector(".model-desc").textContent = desc;
-            const basePrice = PRICING && PRICING.BASE[name];
-            card.querySelector(".model-price").textContent = basePrice
-              ? `Mulai ${PRICING.rupiah(basePrice)}/pcs`
-              : "";
+            const basePrice = PRICING && PRICING.fromPrice(name);
+            const priceEl = card.querySelector(".model-price");
+            priceEl.textContent = basePrice ? `Mulai ${PRICING.rupiah(basePrice)}/pcs` : "Harga via admin";
+            priceEl.classList.toggle("is-muted", !basePrice);
             card.addEventListener("click", () => {
               modelOptions.querySelectorAll(".model-card").forEach((c) => {
                 c.classList.toggle("is-selected", c === card);
@@ -1077,36 +1099,45 @@
     const getEstimate = () =>
       PRICING
         ? PRICING.estimate({
+            product: state.product,
             model: state.model,
             details: state.details,
-            designType: state.designType,
             sizes: getSizes(),
           })
         : null;
+    const minOrder = () => (PRICING && state.product === "Kaos" ? PRICING.MIN_ORDER : 1);
 
     function estimateHtml(est) {
       const R = PRICING.rupiah;
       const rows = [
+        [`Kaos ${est.line} · ${escapeHtml(est.bahan)}`, `${R(est.base)}/pcs`],
+        ...(est.modelExtra ? [["Lengan panjang", `+${R(est.modelExtra)}/pcs`]] : []),
         [`${R(est.unit)} × ${est.qty} pcs`, R(est.unit * est.qty)],
-        ...(est.sizeExtra ? [["Tambahan ukuran XXL/XXXL", R(est.sizeExtra)]] : []),
-        ...(est.discount ? [[`Diskon grosir ${Math.round(est.discountRate * 100)}%`, "−" + R(est.discount)]] : []),
-        ...(est.designFee ? [["Jasa desain", R(est.designFee)]] : []),
+        ...(est.sizeExtra ? [["Ukuran 2XL ke atas", "+" + R(est.sizeExtra)]] : []),
       ];
-      const hint = est.nextTier
-        ? `<p class="estimate-hint"><i class="fas fa-tags"></i> Tambah ${est.nextTier.min - est.qty} pcs lagi untuk diskon ${Math.round(est.nextTier.discount * 100)}%.</p>`
+      const hint = est.belowMin
+        ? `<p class="estimate-hint"><i class="fas fa-triangle-exclamation"></i> Minimal order ${PRICING.MIN_ORDER} pcs — tambah ${PRICING.MIN_ORDER - est.qty} pcs lagi.</p>`
         : "";
+      const extra = est.line === "Polo" ? "bordir 1 titik maks. A5" : "sablon plastisol maks. A3 depan &amp; belakang";
       return `
         <dl class="estimate-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
         <div class="estimate-total"><span>Estimasi Harga</span><strong>${R(est.total)}</strong></div>
         ${hint}
-        <p class="estimate-note"><i class="fas fa-circle-info"></i> Harga final dikonfirmasi admin via WhatsApp (tergantung bahan &amp; area sablon).</p>`;
+        <p class="estimate-note"><i class="fas fa-circle-info"></i> Sudah termasuk ${extra}. Belum termasuk ongkos kirim; harga final dikonfirmasi admin via WhatsApp.</p>`;
     }
 
     function renderEstimate(el) {
       if (!el) return;
       const est = getEstimate();
-      el.hidden = !est;
-      if (est) el.innerHTML = estimateHtml(est);
+      if (est) {
+        el.hidden = false;
+        el.innerHTML = estimateHtml(est);
+      } else if (PRICING && state.product && state.product !== "Kaos" && getTotal() > 0) {
+        el.hidden = false;
+        el.innerHTML = `<p class="estimate-note"><i class="fas fa-circle-info"></i> Harga ${escapeHtml(state.product.toLowerCase())} dihitung admin sesuai bahan &amp; desain, lalu dikirim via WhatsApp.</p>`;
+      } else {
+        el.hidden = true;
+      }
     }
 
     const estimateBox = document.getElementById("priceEstimate");
@@ -1784,7 +1815,7 @@
   const RULES = [
     {
       keys: ["satuan", "minimal", "minimum", "min order", "1 pcs", "grosir", "lusin"],
-      reply: "Bisa pesan satuan maupun grosir, cocok untuk personal, komunitas, sampai brand.",
+      reply: "Untuk produksi kaos, minimal order 24 pcs (boleh campur ukuran). Untuk produk lain, silakan tanyakan ke admin via WhatsApp.",
     },
     {
       keys: ["lama", "berapa hari", "estimasi", "kapan jadi", "durasi", "proses produksi", "deadline"],
@@ -1802,7 +1833,7 @@ Mulai di halaman <a href="${ORDER_LINK}">Custom Design</a> ya!`,
     },
     {
       keys: ["harga", "biaya", "berapa", "price", "murah", "ongkos produksi"],
-      reply: `Kaos mulai Rp65.000/pcs, jersey mulai Rp90.000/pcs, ada diskon grosir mulai 24 pcs. Estimasi harga langsung muncul saat kamu mengisi jumlah di <a href="${ORDER_LINK}">Custom Design</a>, lalu admin mengirim harga final via WhatsApp.`,
+      reply: `Kaos O-Neck mulai Rp60.000/pcs (Combed 30s, sablon plastisol) dan Kaos Polo mulai Rp80.000/pcs (Lacoste, bordir 1 titik). Lengan panjang +Rp10.000, ukuran 2XL ke atas +Rp5.000 per kenaikan size. Estimasi langsung muncul di <a href="${ORDER_LINK}">Custom Design</a>; harga belum termasuk ongkir.`,
     },
     {
       keys: ["lacak", "cek pesanan", "status pesanan", "pesanan saya", "kode pesanan", "bukti", "transfer", "sudah bayar"],
@@ -1968,9 +1999,13 @@ Mulai di halaman <a href="${ORDER_LINK}">Custom Design</a> ya!`,
 
   function render() {
     const c = charts[chart];
+    // tabel dengan ukuran lebih sedikit (mis. anak S–2XL): baris sisanya disembunyikan
+    if (row >= c.w.length) row = c.w.length - 1;
     rows.forEach((tr, i) => {
-      tr.querySelector('[data-col="w"]').textContent = c.w[i];
-      tr.querySelector('[data-col="l"]').textContent = c.l[i];
+      const has = i < c.w.length;
+      tr.hidden = !has;
+      tr.querySelector('[data-col="w"]').textContent = has ? c.w[i] : "";
+      tr.querySelector('[data-col="l"]').textContent = has ? c.l[i] : "";
       tr.classList.toggle("is-active", i === row);
       tr.setAttribute("aria-selected", String(i === row));
     });

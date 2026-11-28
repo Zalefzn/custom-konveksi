@@ -1,95 +1,81 @@
 /* =========================================================
    Daftar harga & kalkulator estimasi (dipakai di Order Builder).
-   SEMUA ANGKA DI SINI ADALAH CONTOH — sesuaikan dengan harga asli.
-   Harga final tetap ditentukan admin di dashboard.
+   Sumber: Price List Konfeksi Kaos (assets/image.png),
+   berlaku mulai 1 Juni 2026. Harga final tetap ditentukan admin.
+   Harga belum termasuk ongkos kirim.
    ========================================================= */
 window.RS_PRICING = (() => {
   "use strict";
 
-  // Harga dasar per pcs (Rupiah), sudah termasuk sablon 1 sisi standar.
-  const BASE = {
-    "Kaos Pendek": 65000,
-    "Kaos Lengan Panjang": 75000,
-    "Kaos Reglan": 75000,
-    "Kaos Oversize": 85000,
-    Bomber: 185000,
-    "Jaket Hoodie": 165000,
-    Windbreaker: 175000,
-    Sweater: 140000,
-    Snapback: 55000,
-    Trucker: 50000,
-    "Topi Polos": 40000,
-    "Jersey Bola": 95000,
-    "Jersey Basket": 90000,
-    "Jersey eSports": 110000,
-    "Jersey Custom": 100000,
+  // Harga per pcs berdasarkan jenis kaos & bahan.
+  const PRICE = {
+    // Kaos O-Neck lengan pendek: bahan combed + sablon plastisol (maks. A3 depan & belakang)
+    "O-Neck": {
+      "Combed 30s": 60000,
+      "Combed 24s": 70000,
+      "Combed 20s": 80000,
+    },
+    // Kaos Polo lengan pendek: bahan lacoste + bordir 1 titik (maks. A5)
+    Polo: {
+      "Lacoste Combed 30s": 85000,
+      "Lacoste CVC 24s": 80000,
+      "Lacoste CVC 20s": 85000,
+    },
   };
 
-  // Harga awal per produk (untuk teks "mulai dari").
-  const FROM = { Kaos: 65000, Jaket: 140000, Topi: 40000, Jersey: 90000 };
+  // Model kaos yang ada di daftar harga + biaya tambahan per pcs.
+  const MODEL_EXTRA = {
+    "Kaos Pendek": 0,
+    "Kaos Lengan Panjang": 10000, // lengan panjang +Rp10.000/pcs
+  };
 
-  // Tambahan biaya per pcs untuk ukuran besar.
+  // Ukuran 2XL ke atas: +Rp5.000 setiap kenaikan size.
   const SIZE_EXTRA = { XXL: 5000, XXXL: 10000 };
 
-  // Tambahan biaya per pcs untuk opsi "Tambahan".
-  const ADDON = {
-    "Saku dada": 5000,
-    "Label leher custom": 3000,
-    Hangtag: 2000,
-    "Nama & nomor punggung": 10000,
-    "Logo sponsor": 7500,
-    "Saku samping": 10000,
-    "Saku dalam": 8000,
-    "Label custom": 3000,
-    "Bordir samping": 10000,
-    "Label dalam": 3000,
+  // Minimal order untuk produksi kaos.
+  const MIN_ORDER = 24;
+
+  // Info tambahan dari price list (belum ada pilihannya di Order Builder).
+  const NOTES = {
+    tunikLenganPanjang: 20000, // tunik lengan panjang +Rp20.000/pcs
+    ukuranAnak: -10000, // ukuran anak −Rp10.000/pcs
   };
 
-  // Teknik logo topi (per pcs).
-  const LOGO_EXTRA = { Bordir: 8000, Patch: 10000 };
-
-  // Biaya sekali bayar untuk jasa desain.
-  const DESIGN_FEE = { jasa: 150000 };
-
-  // Diskon grosir berdasarkan total pcs (urut dari yang terbesar).
-  const TIERS = [
-    { min: 100, discount: 0.15 },
-    { min: 50, discount: 0.1 },
-    { min: 24, discount: 0.05 },
-  ];
+  const lineFor = (kerah) => (kerah === "Polo" ? "Polo" : "O-Neck");
+  const bahanFor = (kerah) => Object.keys(PRICE[lineFor(kerah)]);
+  const FROM = { Kaos: Math.min(...Object.values(PRICE["O-Neck"])) };
 
   const rupiah = (n) => "Rp" + Math.round(Number(n) || 0).toLocaleString("id-ID");
 
+  /** Harga terendah per pcs sebuah model (untuk teks "Mulai Rp…"). */
+  function fromPrice(model) {
+    if (!(model in MODEL_EXTRA)) return null;
+    return FROM.Kaos + MODEL_EXTRA[model];
+  }
+
   /**
-   * Hitung estimasi harga.
-   * @param {{model:string, details?:object, designType?:string, sizes:Record<string,number>}} o
-   * @returns {null | {unit:number, subtotal:number, addonPerPcs:number, sizeExtra:number,
-   *   discountRate:number, discount:number, designFee:number, total:number, qty:number, nextTier:null|{min:number,discount:number}}}
+   * Hitung estimasi harga. Mengembalikan null bila produk/model belum ada di daftar harga.
+   * @param {{product:string, model:string, details?:object, sizes:Record<string,number>}} o
    */
   function estimate(o) {
-    const base = BASE[o.model];
+    if (o.product !== "Kaos" || !(o.model in MODEL_EXTRA)) return null;
     const qty = Object.values(o.sizes || {}).reduce((a, n) => a + (Number(n) || 0), 0);
-    if (!base || qty <= 0) return null;
+    if (qty <= 0) return null;
 
     const d = o.details || {};
-    const addonPerPcs =
-      (Array.isArray(d.tambahan) ? d.tambahan : []).reduce((a, t) => a + (ADDON[t] || 0), 0) +
-      (LOGO_EXTRA[d.logo] || 0);
+    const line = lineFor(d.kerah);
+    const bahan = d.bahan in PRICE[line] ? d.bahan : bahanFor(d.kerah)[0];
+    const base = PRICE[line][bahan];
+    const modelExtra = MODEL_EXTRA[o.model];
+    const unit = base + modelExtra;
     const sizeExtra = Object.entries(o.sizes || {}).reduce(
       (a, [s, n]) => a + (SIZE_EXTRA[s] || 0) * (Number(n) || 0),
       0
     );
-    const unit = base + addonPerPcs;
-    const subtotal = unit * qty + sizeExtra;
-    const tier = TIERS.find((t) => qty >= t.min);
-    const discountRate = tier ? tier.discount : 0;
-    const discount = Math.round(subtotal * discountRate);
-    const designFee = DESIGN_FEE[o.designType] || 0;
-    const total = Math.round((subtotal - discount + designFee) / 500) * 500;
-    const nextTier = [...TIERS].reverse().find((t) => qty < t.min) || null;
+    const total = unit * qty + sizeExtra;
 
-    return { unit, subtotal, addonPerPcs, sizeExtra, discountRate, discount, designFee, total, qty, nextTier };
+    return { line, bahan, base, modelExtra, unit, qty, sizeExtra, total, belowMin: qty < MIN_ORDER };
   }
 
-  return { BASE, FROM, SIZE_EXTRA, ADDON, TIERS, DESIGN_FEE, rupiah, estimate };
+  return { PRICE, MODEL_EXTRA, SIZE_EXTRA, MIN_ORDER, NOTES, FROM, bahanFor, fromPrice, rupiah, estimate };
 })();
