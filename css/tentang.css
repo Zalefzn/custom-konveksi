@@ -7,9 +7,9 @@
 
 .about-hero {
   background:
-    radial-gradient(circle at 12% 20%, rgba(255, 75, 75, 0.14), transparent 40%),
-    radial-gradient(circle at 88% 30%, rgba(255, 153, 102, 0.18), transparent 42%),
-    linear-gradient(180deg, #fff6f6 0%, #fff 100%);
+    radial-gradient(circle at 12% 20%, rgba(30, 58, 138, 0.14), transparent 40%),
+    radial-gradient(circle at 88% 30%, rgba(44, 79, 163, 0.18), transparent 42%),
+    linear-gradient(180deg, #f4f6fb 0%, #fff 100%);
 }
 
 .about-hero h1 {
@@ -52,7 +52,7 @@
   position: absolute;
   inset: 6% 4% 0;
   border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%;
-  background: linear-gradient(135deg, var(--primary-100), #fff3ea);
+  background: linear-gradient(135deg, var(--primary-100), #e8ecf7);
 }
 
 .story-visual img {
@@ -143,7 +143,7 @@
   font-weight: 800;
   font-style: italic;
   letter-spacing: -0.02em;
-  background: linear-gradient(90deg, #ff4b4b, #ff7a45);
+  background: linear-gradient(90deg, #1e3a8a, #2c4fa3);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -286,7 +286,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(255, 75, 75, 0.14), transparent 80%);
+  background: linear-gradient(90deg, rgba(30, 58, 138, 0.14), transparent 80%);
   opacity: 0;
   transition: opacity 0.3s;
 }
@@ -371,7 +371,7 @@
 .zigzag::after {
   bottom: auto;
   height: calc(var(--zz-progress) * 100%);
-  background: linear-gradient(180deg, #ff4b4b, #ff7a45);
+  background: linear-gradient(180deg, #1e3a8a, #2c4fa3);
 }
 
 .zz-item {
@@ -408,9 +408,9 @@
 
 .zz-item.is-reached .zz-dot {
   border-color: transparent;
-  background: linear-gradient(135deg, #ff5a5a, #ff3d6e);
+  background: linear-gradient(135deg, #274b9f, #1e40af);
   color: #fff;
-  box-shadow: 0 10px 22px rgba(255, 75, 75, 0.3);
+  box-shadow: 0 10px 22px rgba(30, 58, 138, 0.3);
 }
 
 .zz-content {
@@ -527,8 +527,8 @@
   border-radius: 50%;
   background:
     radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.25), transparent 50%),
-    linear-gradient(135deg, #ff5a5a, #ff3d6e);
-  box-shadow: 0 20px 40px rgba(255, 75, 75, 0.35);
+    linear-gradient(135deg, #274b9f, #1e40af);
+  box-shadow: 0 20px 40px rgba(30, 58, 138, 0.35);
   font-size: clamp(0.9rem, 2.2vw, 1.15rem);
   font-weight: 800;
   color: #fff;

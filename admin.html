@@ -22,17 +22,71 @@
   <body class="admin">
     <!-- Login -->
     <main class="admin-login" id="loginView" hidden>
-      <form class="login-card" id="loginForm">
-        <img src="./assets/logo-rscustom.png" alt="RSCustom" class="login-logo" />
-        <h1>Dashboard Pesanan</h1>
-        <p>Masuk dengan akun admin.</p>
-        <label for="loginEmail">Email</label>
-        <input type="email" id="loginEmail" class="input" autocomplete="username" required />
-        <label for="loginPass">Password</label>
-        <input type="password" id="loginPass" class="input" autocomplete="current-password" required />
-        <p class="login-error" id="loginError" role="alert"></p>
-        <button type="submit" class="btn btn-primary">Masuk</button>
-      </form>
+      <!-- Kiri: foto konveksi (ganti URL di css/admin.css → --login-photo) -->
+      <section class="login-visual" aria-hidden="true">
+        <div class="login-visual-content">
+          <span class="login-chip"><i class="fas fa-shirt"></i> Konveksi &amp; Sablon Custom</span>
+          <h2>Kelola pesanan, produksi, dan pembayaran dalam satu tempat.</h2>
+          <ul class="login-points">
+            <li><i class="fas fa-bolt"></i> Pesanan baru masuk secara realtime</li>
+            <li><i class="fab fa-whatsapp"></i> Notifikasi WhatsApp otomatis ke pembeli</li>
+            <li><i class="fas fa-wallet"></i> Pantau harga, DP, dan pelunasan</li>
+          </ul>
+        </div>
+        <p class="login-credit">Foto: placeholder (Unsplash)</p>
+      </section>
+
+      <!-- Kanan: form login -->
+      <section class="login-panel">
+        <form class="login-card" id="loginForm">
+          <img src="./assets/logo-rscustom.png" alt="RSCustom" class="login-logo" />
+          <h1>Selamat datang kembali 👋</h1>
+          <p>Masuk dengan akun admin untuk membuka dashboard pesanan.</p>
+
+          <label for="loginEmail">Email</label>
+          <div class="login-input">
+            <i class="fas fa-envelope"></i>
+            <input type="email" id="loginEmail" autocomplete="username" placeholder="admin@rscustom.id" required />
+          </div>
+
+          <label for="loginPass">Password</label>
+          <div class="login-input">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••" required />
+            <button type="button" class="login-eye" id="togglePass" aria-label="Tampilkan password"><i class="fas fa-eye"></i></button>
+          </div>
+
+          <p class="login-error" id="loginError" role="alert"></p>
+          <button type="submit" class="btn btn-primary login-submit" id="loginBtn">
+            Masuk <i class="fas fa-arrow-right"></i>
+          </button>
+          <button type="button" class="login-link" id="forgotBtn">Lupa password?</button>
+          <a href="index.html" class="login-back"><i class="fas fa-arrow-left"></i> Kembali ke website</a>
+        </form>
+
+        <!-- Buat / ganti password (dari link undangan atau lupa password di email) -->
+        <form class="login-card" id="setPassForm" hidden>
+          <img src="./assets/logo-rscustom.png" alt="RSCustom" class="login-logo" />
+          <h1 id="setPassTitle">Buat password admin</h1>
+          <p>Minimal 8 karakter. Password ini dipakai untuk masuk ke dashboard.</p>
+
+          <label for="newPass">Password baru</label>
+          <div class="login-input">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="newPass" autocomplete="new-password" minlength="8" required />
+          </div>
+          <label for="newPass2">Ulangi password</label>
+          <div class="login-input">
+            <i class="fas fa-lock"></i>
+            <input type="password" id="newPass2" autocomplete="new-password" minlength="8" required />
+          </div>
+
+          <p class="login-error" id="setPassError" role="alert"></p>
+          <button type="submit" class="btn btn-primary login-submit" id="setPassBtn">
+            Simpan password <i class="fas fa-check"></i>
+          </button>
+        </form>
+      </section>
     </main>
 
     <!-- Dashboard -->
@@ -40,20 +94,105 @@
       <header class="admin-bar">
         <div class="admin-brand">
           <img src="./assets/logo-rscustom.png" alt="RSCustom" />
-          <span>Pesanan</span>
         </div>
+        <nav class="view-tabs" id="viewTabs" aria-label="Menu dashboard">
+          <button type="button" data-view="orders" class="is-active"><i class="fas fa-receipt"></i> <span>Pesanan</span></button>
+          <button type="button" data-view="gallery"><i class="fas fa-images"></i> <span>Galeri</span></button>
+          <button type="button" data-view="reviews"><i class="fas fa-star"></i> <span>Testimoni</span> <b id="pendingReviews" hidden></b></button>
+        </nav>
         <span class="live-badge" id="liveBadge"><i></i><span>Menghubungkan…</span></span>
-        <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn">
-          <i class="fas fa-right-from-bracket"></i> Keluar
+        <button type="button" class="btn btn-ghost btn-sm" id="logoutBtn" aria-label="Keluar">
+          <i class="fas fa-right-from-bracket"></i> <span>Keluar</span>
         </button>
       </header>
 
-      <main class="admin-main">
+      <!-- Pesanan -->
+      <main class="admin-main" id="ordersView">
+        <section class="welcome-banner">
+          <div>
+            <span class="welcome-date" id="welcomeDate"></span>
+            <h1 id="welcomeTitle">Halo, Admin 👋</h1>
+            <p id="welcomeText">Memuat ringkasan pesanan…</p>
+          </div>
+          <div class="welcome-actions">
+            <button type="button" class="btn btn-sm welcome-btn" data-quick="baru"><i class="fas fa-inbox"></i> Pesanan baru</button>
+            <button type="button" class="btn btn-sm welcome-btn" data-quick="bukti"><i class="fas fa-receipt"></i> Cek bukti bayar</button>
+          </div>
+          <svg class="welcome-art" viewBox="0 0 100 100" aria-hidden="true"><path d="M35 15Q50 23 65 15L82 24 90 40 78 45 74 38V88H26V38L22 45 10 40 18 24Z"/></svg>
+        </section>
+
+        <section class="stats-grid" id="statsGrid" aria-label="Ringkasan bulan ini"></section>
+
+        <div class="admin-toolbar">
+          <label class="search-box">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="search" id="searchInput" placeholder="Cari kode, nama, nomor WA, produk…" aria-label="Cari pesanan" />
+          </label>
+          <select id="payFilter" class="status-select" aria-label="Filter pembayaran">
+            <option value="">Semua pembayaran</option>
+            <option value="belum">Belum bayar</option>
+            <option value="dp">DP</option>
+            <option value="lunas">Lunas</option>
+            <option value="bukti">Ada bukti baru</option>
+          </select>
+          <button type="button" class="btn btn-outline btn-sm" id="exportBtn">
+            <i class="fas fa-file-excel"></i> Ekspor CSV
+          </button>
+        </div>
+
         <nav class="status-tabs" id="statusTabs" aria-label="Filter status"></nav>
         <p class="admin-empty" id="emptyState" hidden>Belum ada pesanan.</p>
         <div class="order-list" id="orderList"></div>
       </main>
+
+      <!-- Galeri -->
+      <main class="admin-main" id="galleryView" hidden>
+        <div class="panel-intro">
+          <h2>Galeri Hasil Karya</h2>
+          <p>Foto yang dipublikasikan tampil di beranda pada bagian <b>Portofolio</b>.</p>
+        </div>
+        <form class="gallery-form" id="galleryForm">
+          <label class="gallery-drop" id="galleryDrop">
+            <input type="file" id="galleryFile" accept="image/png,image/jpeg,image/webp" required />
+            <img id="galleryPreview" alt="" hidden />
+            <span id="galleryDropText"><i class="fas fa-cloud-arrow-up"></i> Pilih foto (PNG/JPG/WebP, maks 5 MB)</span>
+          </label>
+          <div class="gallery-fields">
+            <label for="galleryTitle">Judul</label>
+            <input type="text" id="galleryTitle" class="input" maxlength="80" placeholder="Kaos Event Kampus — sablon plastisol" required />
+            <label for="galleryCategory">Kategori</label>
+            <select id="galleryCategory" class="input">
+              <option>Kaos</option>
+              <option>Jaket</option>
+              <option>Topi</option>
+              <option>Jersey</option>
+              <option>Lainnya</option>
+            </select>
+            <p class="login-error" id="galleryError" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-sm" id="galleryBtn"><i class="fas fa-plus"></i> Tambah ke Galeri</button>
+          </div>
+        </form>
+        <p class="admin-empty" id="galleryEmpty" hidden>Belum ada foto di galeri.</p>
+        <div class="gallery-admin-grid" id="galleryList"></div>
+      </main>
+
+      <!-- Testimoni -->
+      <main class="admin-main" id="reviewsView" hidden>
+        <div class="panel-intro">
+          <h2>Testimoni Pembeli</h2>
+          <p>Pembeli bisa mengirim ulasan dari halaman Cek Pesanan setelah pesanan <b>Selesai</b>. Hanya ulasan yang disetujui yang tampil di beranda.</p>
+        </div>
+        <nav class="status-tabs" id="reviewTabs" aria-label="Filter testimoni">
+          <button type="button" data-rf="pending" class="is-active">Menunggu</button>
+          <button type="button" data-rf="approved">Ditampilkan</button>
+          <button type="button" data-rf="all">Semua</button>
+        </nav>
+        <p class="admin-empty" id="reviewsEmpty" hidden>Belum ada testimoni.</p>
+        <div class="review-admin-list" id="reviewList"></div>
+      </main>
     </div>
+
+    <div class="admin-toast" id="toast" role="status" aria-live="polite" hidden></div>
 
     <p class="admin-config-error" id="configError" hidden>
       Supabase belum dikonfigurasi. Isi <code>js/supabase-config.js</code> terlebih dahulu.

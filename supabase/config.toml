@@ -1,6 +1,6 @@
 # Konfigurasi minimal Supabase CLI untuk proyek ini.
 # Isi project_id dengan Reference ID project kamu (Project Settings → General).
-project_id = "gqawfkzhchwrxwwwjxuk"
+project_id = "mzbbitiilvjketiidkln"
 
 [functions.send-order]
 # Website memanggil function ini dengan publishable/anon key (bukan JWT user),

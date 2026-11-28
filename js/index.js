@@ -115,6 +115,8 @@
     const stepper = document.getElementById("stepper");
     const steps = [...stepper.querySelectorAll(".step")];
 
+    const PRICING = window.RS_PRICING || null;
+
     const state = {
       step: 0,
       finished: false,
@@ -288,6 +290,7 @@
         renderDetails();
         drawShirt();
       }
+      if (index === 2) updateTotal();
       if (index === 3) renderSummary();
       scrollToWizard();
     }
@@ -688,9 +691,14 @@
               <span class="model-check" aria-hidden="true"></span>
               <span class="model-art"><svg viewBox="0 0 100 100" aria-hidden="true">${ART[art]}</svg></span>
               <span class="model-name"></span>
-              <span class="model-desc"></span>`;
+              <span class="model-desc"></span>
+              <span class="model-price"></span>`;
             card.querySelector(".model-name").textContent = name;
             card.querySelector(".model-desc").textContent = desc;
+            const basePrice = PRICING && PRICING.BASE[name];
+            card.querySelector(".model-price").textContent = basePrice
+              ? `Mulai ${PRICING.rupiah(basePrice)}/pcs`
+              : "";
             card.addEventListener("click", () => {
               modelOptions.querySelectorAll(".model-card").forEach((c) => {
                 c.classList.toggle("is-selected", c === card);
@@ -757,13 +765,13 @@
           ctx.save();
           ctx.setLineDash([8, 6]);
           ctx.lineWidth = 2;
-          ctx.strokeStyle = "#ff4b4b";
+          ctx.strokeStyle = "#1e3a8a";
           ctx.strokeRect(d.x, d.y, d.w, d.h);
           ctx.restore();
 
           const hx = d.x + d.w - HANDLE / 2;
           const hy = d.y + d.h - HANDLE / 2;
-          ctx.fillStyle = "#ff4b4b";
+          ctx.fillStyle = "#1e3a8a";
           ctx.fillRect(hx, hy, HANDLE, HANDLE);
           ctx.lineWidth = 3;
           ctx.strokeStyle = "#ffffff";
@@ -1063,9 +1071,50 @@
       Math.max(0, parseInt(card.querySelector("input").value, 10) || 0);
     const getTotal = () => sizeCards.reduce((sum, c) => sum + getQty(c), 0);
 
+    /* ---------- Estimasi harga (daftar harga di js/pricing.js) ---------- */
+
+    const getSizes = () => Object.fromEntries(sizeCards.map((c) => [c.dataset.size, getQty(c)]));
+    const getEstimate = () =>
+      PRICING
+        ? PRICING.estimate({
+            model: state.model,
+            details: state.details,
+            designType: state.designType,
+            sizes: getSizes(),
+          })
+        : null;
+
+    function estimateHtml(est) {
+      const R = PRICING.rupiah;
+      const rows = [
+        [`${R(est.unit)} × ${est.qty} pcs`, R(est.unit * est.qty)],
+        ...(est.sizeExtra ? [["Tambahan ukuran XXL/XXXL", R(est.sizeExtra)]] : []),
+        ...(est.discount ? [[`Diskon grosir ${Math.round(est.discountRate * 100)}%`, "−" + R(est.discount)]] : []),
+        ...(est.designFee ? [["Jasa desain", R(est.designFee)]] : []),
+      ];
+      const hint = est.nextTier
+        ? `<p class="estimate-hint"><i class="fas fa-tags"></i> Tambah ${est.nextTier.min - est.qty} pcs lagi untuk diskon ${Math.round(est.nextTier.discount * 100)}%.</p>`
+        : "";
+      return `
+        <dl class="estimate-rows">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>
+        <div class="estimate-total"><span>Estimasi Harga</span><strong>${R(est.total)}</strong></div>
+        ${hint}
+        <p class="estimate-note"><i class="fas fa-circle-info"></i> Harga final dikonfirmasi admin via WhatsApp (tergantung bahan &amp; area sablon).</p>`;
+    }
+
+    function renderEstimate(el) {
+      if (!el) return;
+      const est = getEstimate();
+      el.hidden = !est;
+      if (est) el.innerHTML = estimateHtml(est);
+    }
+
+    const estimateBox = document.getElementById("priceEstimate");
+
     function updateTotal() {
       sizeCards.forEach((c) => c.classList.toggle("has-value", getQty(c) > 0));
       totalEl.textContent = getTotal();
+      renderEstimate(estimateBox);
     }
 
     sizeCards.forEach((card) => {
@@ -1235,6 +1284,7 @@
         .map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)
         .join("");
       summaryTotal.textContent = getTotal();
+      renderEstimate(document.getElementById("summaryEstimate"));
     }
 
     /* ---------- Kirim pesanan: Supabase + WhatsApp (Fonnte) ---------- */
@@ -1320,8 +1370,9 @@
         design_type: state.designType,
         gallery_choice: state.galleryChoice,
         brief: state.brief || null,
-        sizes: Object.fromEntries(sizeCards.map((c) => [c.dataset.size, getQty(c)])),
+        sizes: getSizes(),
         total_qty: getTotal(),
+        estimate_total: getEstimate()?.total ?? null,
         needed_date: dateInput.value || null,
         note: noteInput.value.trim() || null,
         customer_name: nameInput.value.trim(),
@@ -1359,7 +1410,15 @@
       const text = document.getElementById("orderStatusText");
       const live = document.getElementById("orderStatusLive");
       if (!box) return;
-      document.getElementById("orderCode").textContent = "RS-" + orderId.slice(0, 8).toUpperCase();
+      const code = "RS-" + orderId.slice(0, 8).toUpperCase();
+      document.getElementById("orderCode").textContent = code;
+      const trackLink = document.getElementById("trackLink");
+      if (trackLink) trackLink.href = `cek-pesanan.html?kode=${code}`;
+      try {
+        localStorage.setItem("rs-last-order", JSON.stringify({ code, phone: phoneInput.value.trim() }));
+      } catch (err) {
+        /* storage diblokir: abaikan */
+      }
       box.hidden = false;
 
       const setStatus = (s) => {
@@ -1416,6 +1475,106 @@
 })();
 
 /* =========================================================
+   Beranda: portofolio & testimoni dari database (Supabase)
+   - portofolio: tabel `portfolio` (dikelola di dashboard admin → Galeri)
+   - testimoni: RPC `public_reviews` (ulasan pembeli yang disetujui admin)
+   ========================================================= */
+(function () {
+  "use strict";
+
+  const section = document.getElementById("portofolio");
+  const slider = document.getElementById("testiSlider");
+  if (!section && !slider) return;
+
+  const cfg = window.RS_SUPABASE;
+  if (!window.supabase || !cfg || /ISI_/.test(cfg.url + cfg.key)) return;
+  const sb = window.supabase.createClient(cfg.url, cfg.key);
+
+  const esc = (s) =>
+    String(s ?? "").replace(/[&<>"']/g, (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+    );
+
+  /* ---------- Testimoni ---------- */
+  if (slider) {
+    window.RS_REVIEWS_READY = sb
+      .rpc("public_reviews")
+      .then(({ data, error }) => {
+        if (error || !data || !data.length) return;
+        const track = slider.querySelector(".testi-track");
+        const html = data
+          .map(
+            (r) => `
+            <article class="testimonial-card" role="group" aria-roledescription="slide">
+              <i class="fas fa-quote-left quote"></i>
+              <div class="stars" aria-label="${r.rating} dari 5 bintang">${'<i class="fas fa-star"></i>'.repeat(r.rating)}${'<i class="far fa-star"></i>'.repeat(5 - r.rating)}</div>
+              <blockquote>${esc(r.comment)}</blockquote>
+              <div class="author">
+                <span class="avatar">${esc((r.name || "?").trim()[0].toUpperCase())}</span>
+                <div>
+                  <strong>${esc(r.name)}</strong>
+                  <span>${esc(r.role || `Pelanggan ${r.product}`)} <i class="fas fa-circle-check verified" title="Pembeli terverifikasi"></i></span>
+                </div>
+              </div>
+            </article>`
+          )
+          .join("");
+        track.insertAdjacentHTML("afterbegin", html);
+      })
+      .catch(() => {});
+  }
+
+  /* ---------- Portofolio ---------- */
+  if (!section) return;
+  const grid = document.getElementById("portoGrid");
+  const filters = document.getElementById("portoFilters");
+  let items = [];
+  let active = "Semua";
+
+  function render() {
+    const list = active === "Semua" ? items : items.filter((i) => i.category === active);
+    grid.innerHTML = list
+      .map(
+        (i) => `
+        <figure class="porto-item">
+          <a href="${esc(i.image_url)}" target="_blank" rel="noopener">
+            <img src="${esc(i.image_url)}" alt="${esc(i.title)}" loading="lazy" />
+          </a>
+          <figcaption><span>${esc(i.category)}</span>${esc(i.title)}</figcaption>
+        </figure>`
+      )
+      .join("");
+  }
+
+  sb.from("portfolio")
+    .select("title, category, image_url")
+    .eq("published", true)
+    .order("sort", { ascending: true })
+    .order("created_at", { ascending: false })
+    .limit(24)
+    .then(({ data, error }) => {
+      if (error || !data || !data.length) return;
+      items = data.filter((i) => /^https:\/\//.test(i.image_url));
+      if (!items.length) return;
+      const cats = ["Semua", ...new Set(items.map((i) => i.category))];
+      filters.hidden = cats.length < 3;
+      filters.innerHTML = cats
+        .map((c) => `<button type="button" data-cat="${esc(c)}" class="${c === active ? "is-active" : ""}">${esc(c)}</button>`)
+        .join("");
+      render();
+      section.hidden = false;
+    });
+
+  filters.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-cat]");
+    if (!b) return;
+    active = b.dataset.cat;
+    filters.querySelectorAll("[data-cat]").forEach((x) => x.classList.toggle("is-active", x === b));
+    render();
+  });
+})();
+
+/* =========================================================
    Testimoni: slider otomatis
    ========================================================= */
 (function () {
@@ -1424,8 +1583,14 @@
   const slider = document.getElementById("testiSlider");
   if (!slider) return;
 
+  // tunggu testimoni dari database (maks 2,5 detik) agar ikut masuk slider
+  const reviewsReady = window.RS_REVIEWS_READY || Promise.resolve();
+  Promise.race([reviewsReady, new Promise((r) => setTimeout(r, 2500))]).then(initSlider);
+
+  function initSlider() {
   const track = slider.querySelector(".testi-track");
   const cards = [...track.children];
+  cards.forEach((c, i) => c.setAttribute("aria-label", `${i + 1} dari ${cards.length}`));
   const dotsWrap = slider.querySelector(".testi-dots");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DELAY = 4500;
@@ -1545,6 +1710,7 @@
   buildDots();
   go(0);
   start();
+  }
 })();
 
 /* =========================================================
@@ -1636,7 +1802,11 @@ Mulai di halaman <a href="${ORDER_LINK}">Custom Design</a> ya!`,
     },
     {
       keys: ["harga", "biaya", "berapa", "price", "murah", "ongkos produksi"],
-      reply: `Harga tergantung jenis produk, bahan, jumlah, dan area sablon. Setelah kamu kirim pesanan lewat <a href="${ORDER_LINK}">Custom Design</a>, admin akan mengirim rincian harga via WhatsApp.`,
+      reply: `Kaos mulai Rp65.000/pcs, jersey mulai Rp90.000/pcs, ada diskon grosir mulai 24 pcs. Estimasi harga langsung muncul saat kamu mengisi jumlah di <a href="${ORDER_LINK}">Custom Design</a>, lalu admin mengirim harga final via WhatsApp.`,
+    },
+    {
+      keys: ["lacak", "cek pesanan", "status pesanan", "pesanan saya", "kode pesanan", "bukti", "transfer", "sudah bayar"],
+      reply: `Kamu bisa melacak status pesanan, melihat rincian pembayaran, dan mengunggah bukti transfer di halaman <a href="cek-pesanan.html">Cek Pesanan</a> — cukup masukkan kode pesanan (RS-XXXXXXXX) dan nomor WhatsApp.`,
     },
     {
       keys: ["format", "file", "png", "jpg", "jpeg", "resolusi", "upload"],

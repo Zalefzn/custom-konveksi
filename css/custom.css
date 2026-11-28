@@ -4,11 +4,11 @@
    ========================================================= */
 
 :root {
-  --primary: #ff4b4b;
-  --primary-600: #e83c3c;
-  --primary-50: #fff5f5;
-  --primary-100: #ffe8e8;
-  --primary-200: #ffcccc;
+  --primary: #1e3a8a;
+  --primary-600: #172c6b;
+  --primary-50: #f3f5fb;
+  --primary-100: #e3e8f5;
+  --primary-200: #c5cfe8;
 
   --ink: #1c1b29;
   --text: #4b4a5c;
@@ -25,7 +25,7 @@
 
   --shadow-sm: 0 1px 2px rgba(28, 27, 41, 0.06);
   --shadow: 0 10px 30px rgba(28, 27, 41, 0.07);
-  --shadow-brand: 0 18px 40px rgba(255, 75, 75, 0.18);
+  --shadow-brand: 0 18px 40px rgba(30, 58, 138, 0.18);
 
   --container: 1200px;
   --header-h: 76px;
@@ -156,12 +156,12 @@ h4 {
 .btn-primary {
   background: var(--primary);
   color: #fff;
-  box-shadow: 0 10px 24px rgba(255, 75, 75, 0.28);
+  box-shadow: 0 10px 24px rgba(30, 58, 138, 0.28);
 }
 
 .btn-primary:hover {
   background: var(--primary-600);
-  box-shadow: 0 14px 30px rgba(255, 75, 75, 0.36);
+  box-shadow: 0 14px 30px rgba(30, 58, 138, 0.36);
 }
 
 .btn-outline {
@@ -363,7 +363,7 @@ h4 {
   position: absolute;
   z-index: 1;
   border-radius: 50%;
-  background: rgba(255, 75, 75, 0.08);
+  background: rgba(30, 58, 138, 0.08);
   pointer-events: none;
 }
 
@@ -420,7 +420,7 @@ h4 {
   padding: 56px 56px 56px 320px;
   border-radius: var(--radius-xl);
   border: 1px solid var(--primary-200);
-  background: linear-gradient(135deg, #fff7f7 0%, #ffe6e6 100%);
+  background: linear-gradient(135deg, #f6f7fc 0%, #e2e7f4 100%);
 }
 
 .cta-card::before,
@@ -428,7 +428,7 @@ h4 {
   content: "";
   position: absolute;
   border-radius: 50%;
-  background: rgba(255, 75, 75, 0.08);
+  background: rgba(30, 58, 138, 0.08);
   pointer-events: none;
 }
 
@@ -516,7 +516,7 @@ h4 {
   background: var(--primary);
   color: #fff;
   font-size: 1.2rem;
-  box-shadow: 0 10px 20px rgba(255, 75, 75, 0.25);
+  box-shadow: 0 10px 20px rgba(30, 58, 138, 0.25);
 }
 
 .guide-step h3 {
@@ -825,7 +825,7 @@ h4 {
    ========================================================= */
 
 .text-gradient {
-  background: linear-gradient(90deg, #ff4b4b 0%, #ff7a45 55%, #ff3d6e 100%);
+  background: linear-gradient(90deg, #1e3a8a 0%, #2c4fa3 55%, #1e40af 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -846,8 +846,8 @@ h4 {
   position: relative;
   overflow: hidden;
   background:
-    radial-gradient(circle at 10% 0%, rgba(255, 75, 75, 0.22), transparent 40%),
-    radial-gradient(circle at 95% 100%, rgba(255, 61, 110, 0.18), transparent 40%),
+    radial-gradient(circle at 10% 0%, rgba(30, 58, 138, 0.22), transparent 40%),
+    radial-gradient(circle at 95% 100%, rgba(30, 64, 175, 0.18), transparent 40%),
     var(--ink);
 }
 
@@ -860,8 +860,8 @@ h4 {
 }
 
 .section-dark .eyebrow {
-  background: rgba(255, 75, 75, 0.15);
-  color: #ff7b7b;
+  background: rgba(30, 58, 138, 0.15);
+  color: #5b77c2;
 }
 
 /* Langkah order: panah penghubung antar kartu */
@@ -897,8 +897,8 @@ h4 {
   border: 0;
   background:
     radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.18), transparent 35%),
-    linear-gradient(135deg, #ff5a5a 0%, #ff3d6e 100%);
-  box-shadow: 0 30px 60px rgba(255, 75, 75, 0.28);
+    linear-gradient(135deg, #274b9f 0%, #1e40af 100%);
+  box-shadow: 0 30px 60px rgba(30, 58, 138, 0.28);
 }
 
 .cta-card::before,
@@ -940,8 +940,8 @@ h4 {
   inset: 0;
   z-index: 1;
   background-image:
-    linear-gradient(rgba(255, 75, 75, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 75, 75, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(30, 58, 138, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 58, 138, 0.06) 1px, transparent 1px);
   background-size: 44px 44px;
   -webkit-mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
   mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
@@ -1099,7 +1099,7 @@ h4 {
   width: 420px;
   color: #fff;
   opacity: 0.35;
-  --deco-fill: #ff4b6b;
+  --deco-fill: #1e40af;
 }
 
 .footer-stitch { top: -20px; left: 0; width: 100%; height: 40px; opacity: 0.3; }
@@ -1221,10 +1221,10 @@ h4 {
 .fab-chat {
   width: 60px;
   height: 60px;
-  background: linear-gradient(135deg, #ff5a5a, #ff3d6e);
+  background: linear-gradient(135deg, #274b9f, #1e40af);
   color: #fff;
   font-size: 1.4rem;
-  box-shadow: 0 14px 30px rgba(255, 75, 75, 0.4);
+  box-shadow: 0 14px 30px rgba(30, 58, 138, 0.4);
 }
 
 .fab-chat:hover {
@@ -1297,7 +1297,7 @@ h4 {
   padding: 16px 18px;
   background:
     radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.2), transparent 50%),
-    linear-gradient(135deg, #ff5a5a, #ff3d6e);
+    linear-gradient(135deg, #274b9f, #1e40af);
   color: #fff;
 }
 
@@ -1321,7 +1321,7 @@ h4 {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid #ff4b6b;
+  border: 2px solid #1e40af;
   background: #22c55e;
 }
 
@@ -1529,7 +1529,7 @@ h4 {
 /* ---------- Navbar: tombol Custom Design ---------- */
 
 .nav-cta.btn-primary {
-  box-shadow: 0 8px 18px rgba(255, 75, 75, 0.28);
+  box-shadow: 0 8px 18px rgba(30, 58, 138, 0.28);
 }
 
 .nav-cta[aria-current="page"] {

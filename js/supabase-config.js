@@ -6,6 +6,6 @@
    token Fonnte di file ini.
    ========================================================= */
 window.RS_SUPABASE = {
-  url: "https://gqawfkzhchwrxwwwjxuk.supabase.co",
-  key: "sb_publishable_UJHDtSMFSi7swFbf-YxM9Q_yEVpANwM",
+  url: "https://mzbbitiilvjketiidkln.supabase.co",
+  key: "sb_publishable_zfGuC_03JSr8zSqYWKJ-Cg_lmHYRnnz",
 };

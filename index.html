@@ -8,6 +8,15 @@
       name="description"
       content="RSCustom — konveksi & sablon custom. Desain sesukamu, kami cetak tanpa drama."
     />
+    <link rel="canonical" href="https://custom-konveksi.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="RSCustom" />
+    <meta property="og:title" content="RSCustom — Konveksi & Sablon Custom" />
+    <meta property="og:description" content="Desain kaos, jaket, topi & jersey sendiri dengan live preview. Estimasi harga instan, lacak pesanan online." />
+    <meta property="og:url" content="https://custom-konveksi.vercel.app/" />
+    <meta property="og:image" content="https://custom-konveksi.vercel.app/assets/logo.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#1e3a8a" />
     <link rel="icon" type="image/png" href="./assets/logo.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -78,6 +87,7 @@
             <a href="index.html#produk">Produk</a>
             <a href="index.html#cara-order">Cara Order</a>
             <a href="index.html#faq">FAQ</a>
+            <a href="cek-pesanan.html">Cek Pesanan</a>
           </div>
           <a href="customDesign.html" class="btn btn-primary btn-sm nav-cta"
             ><i class="fas fa-palette"></i> Custom Design</a
@@ -556,6 +566,19 @@
         </div>
       </section>
 
+      <!-- Portofolio (dari database, tampil bila admin sudah menambah foto di Galeri) -->
+      <section class="section" id="portofolio" hidden>
+        <div class="container">
+          <div class="section-head">
+            <span class="eyebrow">Portofolio</span>
+            <h2>Hasil <span class="text-primary">Produksi Kami</span></h2>
+            <p>Beberapa pesanan yang sudah kami kerjakan untuk komunitas, event, dan brand lokal.</p>
+          </div>
+          <div class="porto-filters" id="portoFilters" hidden></div>
+          <div class="porto-grid" id="portoGrid"></div>
+        </div>
+      </section>
+
       <!-- Panduan Ukuran -->
       <section class="section" id="ukuran">
         <svg class="deco deco-ruler ukuran-ruler" viewBox="0 0 400 44" aria-hidden="true"><use href="#d-ruler"/></svg>
@@ -873,6 +896,7 @@
               <li><a href="index.html#cara-order">Cara Order</a></li>
               <li><a href="panduan.html">Panduan Order</a></li>
               <li><a href="index.html#faq">FAQ</a></li>
+              <li><a href="cek-pesanan.html">Cek Pesanan</a></li>
             </ul>
           </div>
           <div class="footer-col">
@@ -895,6 +919,8 @@
     </footer>
 
     <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+    <script src="./js/supabase-config.js"></script>
     <script src="./js/index.js"></script>
   </body>
 </html>

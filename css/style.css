@@ -9,10 +9,10 @@
   overflow: hidden;
   padding: calc(var(--header-h) + 64px) 0 140px;
   background:
-    radial-gradient(circle at 8% 18%, rgba(255, 75, 75, 0.16), transparent 38%),
-    radial-gradient(circle at 92% 22%, rgba(255, 153, 102, 0.2), transparent 42%),
-    radial-gradient(circle at 60% 100%, rgba(255, 75, 75, 0.1), transparent 45%),
-    linear-gradient(180deg, #fff6f6 0%, #fff0f0 100%);
+    radial-gradient(circle at 8% 18%, rgba(30, 58, 138, 0.16), transparent 38%),
+    radial-gradient(circle at 92% 22%, rgba(44, 79, 163, 0.2), transparent 42%),
+    radial-gradient(circle at 60% 100%, rgba(30, 58, 138, 0.1), transparent 45%),
+    linear-gradient(180deg, #f4f6fb 0%, #eef1f9 100%);
   border-radius: 0 0 64px 64px;
 }
 
@@ -22,8 +22,8 @@
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 75, 75, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 75, 75, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(30, 58, 138, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(30, 58, 138, 0.06) 1px, transparent 1px);
   background-size: 44px 44px;
   -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
   mask-image: radial-gradient(ellipse at center, #000 30%, transparent 75%);
@@ -92,7 +92,7 @@
   position: absolute;
   inset: 8% 6%;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 75, 75, 0.14), transparent 70%);
+  background: radial-gradient(circle, rgba(30, 58, 138, 0.14), transparent 70%);
 }
 
 .hero-visual img {
@@ -110,7 +110,7 @@
   width: min(440px, 90%);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 2px dashed rgba(255, 75, 75, 0.28);
+  border: 2px dashed rgba(30, 58, 138, 0.28);
   transform: translate(-50%, -50%);
   animation: spin 40s linear infinite;
   pointer-events: none;
@@ -260,7 +260,7 @@
   z-index: 1;
   width: 140px;
   height: 140px;
-  background-image: radial-gradient(rgba(255, 75, 75, 0.35) 1.5px, transparent 1.5px);
+  background-image: radial-gradient(rgba(30, 58, 138, 0.35) 1.5px, transparent 1.5px);
   background-size: 14px 14px;
   opacity: 0.5;
   pointer-events: none;
@@ -312,7 +312,7 @@
 
 .highlight-card.is-brand {
   border-color: transparent;
-  background: linear-gradient(135deg, #ff5a5a 0%, #ff3d6e 100%);
+  background: linear-gradient(135deg, #274b9f 0%, #1e40af 100%);
   box-shadow: var(--shadow-brand);
 }
 
@@ -362,7 +362,7 @@
   position: absolute;
   inset: 6% 4% 0;
   border-radius: 40% 60% 55% 45% / 50% 45% 55% 50%;
-  background: linear-gradient(135deg, var(--primary-100), #fff3ea);
+  background: linear-gradient(135deg, var(--primary-100), #e8ecf7);
   animation: morph 12s ease-in-out infinite;
 }
 
@@ -575,7 +575,7 @@
   inset: 10% -4% -6% 10%;
   border-radius: var(--radius-xl);
   background:
-    radial-gradient(rgba(255, 75, 75, 0.25) 1.5px, transparent 1.5px) 0 0 / 16px 16px;
+    radial-gradient(rgba(30, 58, 138, 0.25) 1.5px, transparent 1.5px) 0 0 / 16px 16px;
   pointer-events: none;
 }
 
@@ -644,8 +644,8 @@
 }
 
 .section-dark .feature-card:hover {
-  border-color: rgba(255, 75, 75, 0.5);
-  background: rgba(255, 75, 75, 0.08);
+  border-color: rgba(30, 58, 138, 0.5);
+  background: rgba(30, 58, 138, 0.08);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
 }
 
@@ -658,7 +658,7 @@
 }
 
 .section-dark .feature-card .icon-chip {
-  background: rgba(255, 75, 75, 0.15);
+  background: rgba(30, 58, 138, 0.15);
   transition: background-color 0.25s, color 0.25s;
 }
 
@@ -758,7 +758,7 @@
 
 .testimonial-card.is-featured {
   border-color: transparent;
-  background: linear-gradient(150deg, #ff5a5a 0%, #ff3d6e 100%);
+  background: linear-gradient(150deg, #274b9f 0%, #1e40af 100%);
   box-shadow: var(--shadow-brand);
   translate: 0 -16px;
 }
@@ -836,7 +836,7 @@
   padding: 20px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--primary-200);
-  background: linear-gradient(135deg, #fff7f7, #ffeeee);
+  background: linear-gradient(135deg, #f6f7fc, #eceff8);
 }
 
 .help-card > div {
@@ -1188,13 +1188,13 @@
   border-color: transparent;
   background:
     radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.22), transparent 45%),
-    linear-gradient(135deg, #ff5a5a, #ff3d6e);
+    linear-gradient(135deg, #274b9f, #1e40af);
 }
 
 .bento-card.is-dark {
   border-color: transparent;
   background:
-    radial-gradient(circle at 100% 100%, rgba(255, 75, 75, 0.35), transparent 50%),
+    radial-gradient(circle at 100% 100%, rgba(30, 58, 138, 0.35), transparent 50%),
     var(--ink);
 }
 
@@ -1274,9 +1274,9 @@
   width: 46px;
   height: 46px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #ff5a5a, #ff3d6e);
+  background: linear-gradient(135deg, #274b9f, #1e40af);
   color: #fff;
-  box-shadow: 0 10px 20px rgba(255, 75, 75, 0.25);
+  box-shadow: 0 10px 20px rgba(30, 58, 138, 0.25);
 }
 
 .material-use {
@@ -1337,7 +1337,7 @@
 .meter-bar[style*="--v: 3"] i:nth-child(-n + 3),
 .meter-bar[style*="--v: 4"] i:nth-child(-n + 4),
 .meter-bar[style*="--v: 5"] i:nth-child(-n + 5) {
-  background: linear-gradient(90deg, #ff4b4b, #ff7a45);
+  background: linear-gradient(90deg, #1e3a8a, #2c4fa3);
 }
 
 .material-note {
@@ -1486,8 +1486,8 @@
   border-radius: var(--radius-xl);
   border: 1px solid var(--line);
   background:
-    linear-gradient(rgba(255, 75, 75, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
-    linear-gradient(90deg, rgba(255, 75, 75, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(rgba(30, 58, 138, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(30, 58, 138, 0.06) 1px, transparent 1px) 0 0 / 24px 24px,
     #fff;
   box-shadow: var(--shadow);
 }
@@ -1626,7 +1626,7 @@
   padding: 16px 18px;
   border-radius: var(--radius-lg);
   border: 1px dashed var(--primary-200);
-  background: linear-gradient(135deg, #fff7f7, #ffeeee);
+  background: linear-gradient(135deg, #f6f7fc, #eceff8);
   transition: border-color 0.25s, box-shadow 0.25s, translate 0.25s;
 }
 
@@ -1696,4 +1696,97 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+/* =========================================================
+   Portofolio (data dari dashboard admin → Galeri)
+   ========================================================= */
+
+#portofolio[hidden] {
+  display: none;
+}
+
+.porto-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.porto-filters[hidden] {
+  display: none;
+}
+
+.porto-filters button {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.porto-filters button.is-active {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+.porto-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 18px;
+}
+
+.porto-item {
+  margin: 0;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.porto-item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.porto-item a {
+  display: block;
+}
+
+.porto-item img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.porto-item figcaption {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.porto-item figcaption span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.testimonial-card .verified {
+  margin-left: 4px;
+  font-size: 0.8em;
+  color: var(--primary);
 }
