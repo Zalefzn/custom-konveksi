@@ -1599,3 +1599,34 @@ h4 {
   flex-wrap: wrap;
   gap: 12px;
 }
+
+/* Kontak footer: WhatsApp CS */
+.contact-info a {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  color: inherit;
+  font-weight: 600;
+}
+
+.contact-info a:hover {
+  color: var(--primary);
+}
+
+.contact-info small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.contact-info .fa-whatsapp {
+  color: #16a34a;
+}
+
+.footer-wa {
+  margin-top: 16px;
+}
+
+.contact-info span {
+  display: grid;
+  gap: 2px;
+}

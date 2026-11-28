@@ -1792,7 +1792,7 @@
 (function () {
   "use strict";
 
-  const WA_LINK = "index.html#kontak"; // ganti dengan https://wa.me/62xxxxxxxxxx bila nomor sudah ada
+  const WA_LINK = "https://wa.me/6281290019303?text=" + encodeURIComponent("Halo RSCustom, saya mau bertanya."); // CS / WhatsApp
   const ORDER_LINK = "customDesign.html";
 
   const root = document.createElement("div");
@@ -1852,7 +1852,7 @@
   const input = root.querySelector("#chatInput");
   const badge = root.querySelector(".fab-badge");
 
-  const QUICK = ["Cara order", "Harga", "Pesan satuan?", "Format file", "Pengiriman", "Hubungi admin"];
+  const QUICK = ["Cara order", "Harga", "Minimal order?", "Format file", "Pengiriman", "Hubungi admin"];
 
   const RULES = [
     {
@@ -1911,7 +1911,7 @@ Mulai di halaman <a href="${ORDER_LINK}">Custom Design</a> ya!`,
     },
     {
       keys: ["admin", "whatsapp", "wa", "kontak", "hubungi", "cs", "manusia", "telepon"],
-      reply: `Siap! Kamu bisa langsung ngobrol dengan admin kami lewat <a href="${WA_LINK}">kontak kami</a>.`,
+      reply: `Siap! Kamu bisa langsung ngobrol dengan admin kami lewat <a href="${WA_LINK}" target="_blank" rel="noopener">WhatsApp CS 0812-9001-9303</a>.`,
     },
     {
       keys: ["halo", "hai", "hi", "hello", "pagi", "siang", "sore", "malam", "assalam"],
@@ -1923,7 +1923,7 @@ Mulai di halaman <a href="${ORDER_LINK}">Custom Design</a> ya!`,
     },
   ];
 
-  const FALLBACK = `Maaf, aku belum paham pertanyaan itu 🙏 Coba pilih topik di bawah, atau hubungi admin lewat <a href="${WA_LINK}">kontak kami</a>.`;
+  const FALLBACK = `Maaf, aku belum paham pertanyaan itu 🙏 Coba pilih topik di bawah, atau hubungi admin lewat <a href="${WA_LINK}" target="_blank" rel="noopener">WhatsApp CS 0812-9001-9303</a>.`;
 
   function answer(text) {
     const q = ` ${text.toLowerCase()} `;
@@ -2181,3 +2181,6 @@ Mulai di halaman <a href="${ORDER_LINK}">Custom Design</a> ya!`,
   window.addEventListener("resize", update);
   update();
 })();
+
+/* Tahun copyright di footer mengikuti tahun berjalan */
+document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
