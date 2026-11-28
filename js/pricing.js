@@ -27,19 +27,19 @@ window.RS_PRICING = (() => {
   const MODEL_EXTRA = {
     "Kaos Pendek": 0,
     "Kaos Lengan Panjang": 10000, // lengan panjang +Rp10.000/pcs
+    "Tunik Lengan Panjang": 20000, // tunik lengan panjang +Rp20.000/pcs
   };
 
-  // Ukuran 2XL ke atas: +Rp5.000 setiap kenaikan size.
+  // Ukuran dewasa 2XL ke atas: +Rp5.000 setiap kenaikan size.
   const SIZE_EXTRA = { XXL: 5000, XXXL: 10000 };
 
-  // Minimal order untuk produksi kaos.
-  const MIN_ORDER = 24;
+  // Ukuran anak (key ukuran diawali "Anak ", mis. "Anak M"): −Rp10.000/pcs.
+  const KIDS_PREFIX = "Anak ";
+  const KIDS_DISCOUNT = 10000;
+  const isKids = (size) => String(size).startsWith(KIDS_PREFIX);
 
-  // Info tambahan dari price list (belum ada pilihannya di Order Builder).
-  const NOTES = {
-    tunikLenganPanjang: 20000, // tunik lengan panjang +Rp20.000/pcs
-    ukuranAnak: -10000, // ukuran anak −Rp10.000/pcs
-  };
+  // Minimal order untuk produksi kaos (dewasa + anak digabung).
+  const MIN_ORDER = 24;
 
   const lineFor = (kerah) => (kerah === "Polo" ? "Polo" : "O-Neck");
   const bahanFor = (kerah) => Object.keys(PRICE[lineFor(kerah)]);
@@ -68,14 +68,20 @@ window.RS_PRICING = (() => {
     const base = PRICE[line][bahan];
     const modelExtra = MODEL_EXTRA[o.model];
     const unit = base + modelExtra;
-    const sizeExtra = Object.entries(o.sizes || {}).reduce(
-      (a, [s, n]) => a + (SIZE_EXTRA[s] || 0) * (Number(n) || 0),
-      0
-    );
-    const total = unit * qty + sizeExtra;
+    const entries = Object.entries(o.sizes || {}).map(([s, n]) => [s, Number(n) || 0]);
+    const sizeExtra = entries.reduce((a, [s, n]) => a + (SIZE_EXTRA[s] || 0) * n, 0);
+    const kidsQty = entries.reduce((a, [s, n]) => a + (isKids(s) ? n : 0), 0);
+    const kidsDiscount = kidsQty * KIDS_DISCOUNT;
+    const total = unit * qty + sizeExtra - kidsDiscount;
 
-    return { line, bahan, base, modelExtra, unit, qty, sizeExtra, total, belowMin: qty < MIN_ORDER };
+    return {
+      line, bahan, base, modelExtra, unit, qty, sizeExtra, kidsQty, kidsDiscount, total,
+      belowMin: qty < MIN_ORDER,
+    };
   }
 
-  return { PRICE, MODEL_EXTRA, SIZE_EXTRA, MIN_ORDER, NOTES, FROM, bahanFor, fromPrice, rupiah, estimate };
+  return {
+    PRICE, MODEL_EXTRA, SIZE_EXTRA, KIDS_PREFIX, KIDS_DISCOUNT, MIN_ORDER, FROM,
+    bahanFor, fromPrice, isKids, rupiah, estimate,
+  };
 })();

@@ -430,7 +430,7 @@
                 <p>Isi jumlah per ukuran dan detail pemesanan dengan benar.</p>
               </header>
 
-              <h4 class="sub-title">Jumlah per Ukuran</h4>
+              <h4 class="sub-title" id="sizeAdultTitle">Jumlah per Ukuran</h4>
               <div class="size-grid" id="sizeGrid">
                 <div class="size-card" data-size="S">
                   <span class="size-label">S</span>
@@ -481,6 +481,22 @@
                   </div>
                 </div>
               </div>
+              <!-- Ukuran anak (khusus kaos): −Rp10.000/pcs, boleh dicampur dengan ukuran dewasa -->
+              <div class="kids-sizes" id="kidsSizes" hidden>
+                <button type="button" class="kids-toggle" id="kidsToggle" aria-expanded="false" aria-controls="sizeGridKids">
+                  <i class="fas fa-children"></i>
+                  <span><b>Tambah ukuran anak</b><small>S–2XL · −Rp10.000/pcs · lihat tabel ukuran anak di beranda</small></span>
+                  <i class="fas fa-chevron-down kids-chevron"></i>
+                </button>
+                <div class="size-grid is-kids" id="sizeGridKids" hidden>
+                  <div class="size-card" data-size="Anak S"><span class="size-label">S</span><div class="qty"><button type="button" data-qty="-1" aria-label="Kurangi anak S">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Jumlah ukuran anak S" /><button type="button" data-qty="1" aria-label="Tambah anak S">+</button></div></div>
+                  <div class="size-card" data-size="Anak M"><span class="size-label">M</span><div class="qty"><button type="button" data-qty="-1" aria-label="Kurangi anak M">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Jumlah ukuran anak M" /><button type="button" data-qty="1" aria-label="Tambah anak M">+</button></div></div>
+                  <div class="size-card" data-size="Anak L"><span class="size-label">L</span><div class="qty"><button type="button" data-qty="-1" aria-label="Kurangi anak L">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Jumlah ukuran anak L" /><button type="button" data-qty="1" aria-label="Tambah anak L">+</button></div></div>
+                  <div class="size-card" data-size="Anak XL"><span class="size-label">XL</span><div class="qty"><button type="button" data-qty="-1" aria-label="Kurangi anak XL">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Jumlah ukuran anak XL" /><button type="button" data-qty="1" aria-label="Tambah anak XL">+</button></div></div>
+                  <div class="size-card" data-size="Anak 2XL"><span class="size-label">2XL</span><div class="qty"><button type="button" data-qty="-1" aria-label="Kurangi anak 2XL">−</button><input type="number" min="0" value="0" inputmode="numeric" aria-label="Jumlah ukuran anak 2XL" /><button type="button" data-qty="1" aria-label="Tambah anak 2XL">+</button></div></div>
+                </div>
+              </div>
+
               <div class="total-bar">
                 <span>Total Pesanan</span>
                 <strong><span id="totalQty">0</span> pcs</strong>

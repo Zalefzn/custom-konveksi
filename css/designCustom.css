@@ -2390,3 +2390,83 @@ textarea.input {
   color: var(--muted);
   font-weight: 600;
 }
+
+/* produk dengan 5 model (Kaos + Tunik) */
+@media (min-width: 1000px) {
+  .model-grid[data-count="5"] {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+  }
+}
+
+/* =========================================================
+   Ukuran anak (khusus kaos)
+   ========================================================= */
+
+.kids-sizes {
+  margin-top: 14px;
+  border: 1px dashed var(--primary-200);
+  border-radius: var(--radius);
+  background: var(--primary-50);
+  overflow: hidden;
+}
+
+.kids-sizes[hidden],
+.size-grid[hidden] {
+  display: none;
+}
+
+.kids-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.kids-toggle > i:first-child {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--primary);
+}
+
+.kids-toggle span {
+  flex: 1;
+  display: grid;
+  gap: 2px;
+}
+
+.kids-toggle small {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.kids-chevron {
+  color: var(--primary);
+  transition: transform 0.2s;
+}
+
+.kids-sizes.is-open .kids-chevron {
+  transform: rotate(180deg);
+}
+
+.size-grid.is-kids {
+  grid-template-columns: repeat(5, 1fr);
+  padding: 0 18px 18px;
+}
+
+@media (max-width: 720px) {
+  .size-grid.is-kids {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

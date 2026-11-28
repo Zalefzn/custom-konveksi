@@ -148,6 +148,7 @@
         { name: "Kaos Lengan Panjang", desc: "Lebih tertutup & rapi", art: "long" },
         { name: "Kaos Reglan", desc: "Lengan beda warna, sporty", art: "raglan" },
         { name: "Kaos Oversize", desc: "Potongan longgar kekinian", art: "oversize" },
+        { name: "Tunik Lengan Panjang", desc: "Panjang hingga paha, lengan panjang", art: "tunik" },
       ],
       Jaket: [
         { name: "Bomber", desc: "Kerah & rib elastis", art: "bomber" },
@@ -191,6 +192,11 @@
         acc("M62 17 65 15 82 24 90 40 78 45 74 38Z") +
         collar,
       oversize: body(SHAPE.over) + line("M37 13Q50 21 63 13") + line("M22 42 12 22M78 42 88 22"),
+      tunik:
+        body("M36 8Q50 16 64 8L79 15 91 66 81 69 73 36 77 97H23L27 36 19 69 9 66 21 15Z") +
+        line("M36 8Q50 16 64 8") +
+        line("M50 13V30") +
+        line("M24 86 23 97M76 86 77 97"),
       bomber:
         body(SHAPE.long) +
         acc("M26 82H74V88H26Z") +
@@ -290,7 +296,10 @@
         renderDetails();
         drawShirt();
       }
-      if (index === 2) updateTotal();
+      if (index === 2) {
+        syncKidsSizes();
+        updateTotal();
+      }
       if (index === 3) renderSummary();
       scrollToWizard();
     }
@@ -1084,7 +1093,33 @@
 
     /* ---------- Step 3: sizes & details ---------- */
 
-    const sizeCards = [...wizard.querySelectorAll("#sizeGrid .size-card")];
+    const sizeCards = [...wizard.querySelectorAll("#sizeGrid .size-card, #sizeGridKids .size-card")];
+    const kidsWrap = document.getElementById("kidsSizes");
+    const kidsGrid = document.getElementById("sizeGridKids");
+    const kidsToggle = document.getElementById("kidsToggle");
+    const isKidsCard = (c) => c.closest("#sizeGridKids") !== null;
+
+    function setKidsOpen(open) {
+      if (!kidsGrid) return;
+      kidsGrid.hidden = !open;
+      kidsToggle.setAttribute("aria-expanded", String(open));
+      kidsWrap.classList.toggle("is-open", open);
+    }
+
+    // Ukuran anak hanya untuk kaos; produk lain → sembunyikan & kosongkan
+    function syncKidsSizes() {
+      if (!kidsWrap) return;
+      const allowed = state.product === "Kaos";
+      kidsWrap.hidden = !allowed;
+      if (!allowed) {
+        sizeCards.filter(isKidsCard).forEach((c) => (c.querySelector("input").value = 0));
+        setKidsOpen(false);
+      }
+      const title = document.getElementById("sizeAdultTitle");
+      if (title) title.textContent = allowed ? "Jumlah per Ukuran (Dewasa)" : "Jumlah per Ukuran";
+    }
+
+    kidsToggle?.addEventListener("click", () => setKidsOpen(kidsGrid.hidden));
     const totalEl = document.getElementById("totalQty");
     const dateInput = document.getElementById("orderDate");
     const noteInput = document.getElementById("orderNote");
@@ -1095,7 +1130,11 @@
 
     /* ---------- Estimasi harga (daftar harga di js/pricing.js) ---------- */
 
-    const getSizes = () => Object.fromEntries(sizeCards.map((c) => [c.dataset.size, getQty(c)]));
+    // ukuran dewasa selalu dicatat (termasuk 0), ukuran anak hanya yang diisi
+    const getSizes = () =>
+      Object.fromEntries(
+        sizeCards.filter((c) => !isKidsCard(c) || getQty(c) > 0).map((c) => [c.dataset.size, getQty(c)])
+      );
     const getEstimate = () =>
       PRICING
         ? PRICING.estimate({
@@ -1111,9 +1150,12 @@
       const R = PRICING.rupiah;
       const rows = [
         [`Kaos ${est.line} · ${escapeHtml(est.bahan)}`, `${R(est.base)}/pcs`],
-        ...(est.modelExtra ? [["Lengan panjang", `+${R(est.modelExtra)}/pcs`]] : []),
+        ...(est.modelExtra
+          ? [[state.model === "Tunik Lengan Panjang" ? "Tunik lengan panjang" : "Lengan panjang", `+${R(est.modelExtra)}/pcs`]]
+          : []),
         [`${R(est.unit)} × ${est.qty} pcs`, R(est.unit * est.qty)],
-        ...(est.sizeExtra ? [["Ukuran 2XL ke atas", "+" + R(est.sizeExtra)]] : []),
+        ...(est.sizeExtra ? [["Ukuran 2XL ke atas (dewasa)", "+" + R(est.sizeExtra)]] : []),
+        ...(est.kidsQty ? [[`Ukuran anak −${R(PRICING.KIDS_DISCOUNT)} × ${est.kidsQty} pcs`, "−" + R(est.kidsDiscount)]] : []),
       ];
       const hint = est.belowMin
         ? `<p class="estimate-hint"><i class="fas fa-triangle-exclamation"></i> Minimal order ${PRICING.MIN_ORDER} pcs — tambah ${PRICING.MIN_ORDER - est.qty} pcs lagi.</p>`
