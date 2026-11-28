@@ -2,5 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin.html
 Disallow: /dokumentasi.html
+Disallow: /404.html
 
 Sitemap: https://custom-konveksi.vercel.app/sitemap.xml

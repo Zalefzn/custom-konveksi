@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Halaman Tidak Ditemukan | RSCustom</title>
+    <meta name="robots" content="noindex, follow" />
+    <meta name="theme-color" content="#1e3a8a" />
+    <link rel="icon" type="image/png" href="/assets/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <link href="/css/custom.css" rel="stylesheet" />
+    <style>
+      .nf {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        padding: 32px 16px;
+        overflow: hidden;
+        text-align: center;
+        background: linear-gradient(180deg, var(--primary-50) 0%, #fff 100%);
+      }
+      .nf-card {
+        position: relative;
+        z-index: 2;
+        max-width: 520px;
+      }
+      .nf-logo {
+        height: 48px;
+        width: auto;
+        margin: 0 auto 28px;
+      }
+      .nf-code {
+        font-size: clamp(4.5rem, 16vw, 7.5rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        color: var(--primary);
+      }
+      .nf h1 {
+        margin: 12px 0 10px;
+        font-size: clamp(1.4rem, 4vw, 1.9rem);
+        color: var(--ink);
+      }
+      .nf p {
+        color: var(--muted);
+      }
+      .nf-actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 26px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="nf">
+      <span class="blob blob-1"></span>
+      <span class="blob blob-3"></span>
+      <div class="nf-card">
+        <a href="/"><img class="nf-logo" src="/assets/logo-rscustom.png" alt="RSCustom Konveksi Kaos" width="493" height="198" /></a>
+        <div class="nf-code">404</div>
+        <h1>Halaman tidak ditemukan</h1>
+        <p>Halaman yang kamu cari mungkin sudah dipindah atau alamatnya salah ketik.</p>
+        <div class="nf-actions">
+          <a href="/" class="btn btn-primary"><i class="fas fa-house"></i> Ke Beranda</a>
+          <a href="/customDesign.html" class="btn btn-outline"><i class="fas fa-palette"></i> Custom Design</a>
+          <a href="/cek-pesanan.html" class="btn btn-ghost"><i class="fas fa-magnifying-glass"></i> Cek Pesanan</a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

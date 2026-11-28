@@ -1,0 +1,13 @@
+{
+  "name": "RSCustom — Konveksi & Sablon Kaos Custom",
+  "short_name": "RSCustom",
+  "description": "Desain dan pesan kaos custom dengan live preview. Minimal order 24 pcs, kirim seluruh Indonesia.",
+  "lang": "id",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    { "src": "/assets/logo.png", "sizes": "640x640", "type": "image/png", "purpose": "any" }
+  ]
+}
